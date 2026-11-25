@@ -1,0 +1,15 @@
+{
+  "id": "field_notes",
+  "name": "Field Notes",
+  "version": "0.1.0",
+  "api": 3,
+  "games": ["gen1", "gen2", "gen3"],
+  "entry": "main.lua",
+  "category": "Tools",
+  "profile": "content",
+  "description": "A tester's checklist for every game. Tick off the story as you play, flag problems where they happen with a tag and a screenshot, and export a report with the game log.",
+  "author": "ElvieBlooms",
+  "github": "ElvieBlooms/field_notes",
+  "optional_dependencies": ["kanto_gear"],
+  "permissions": ["engine_internals"]
+}

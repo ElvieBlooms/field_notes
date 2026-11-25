@@ -1,0 +1,87 @@
+name: Release
+
+# Publishes field_notes-X.Y.Z.zip when a vX.Y.Z tag is pushed.
+#
+# To cut a release: bump "version" in field_notes/manifest.json, commit, then
+#   git tag vX.Y.Z && git push --follow-tags
+#
+# The build runs the tests and the engine's own modkit gates (validate
+# --strict, lint, pack), so a release with ROM-derived content is refused.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Checkout the gen1recomp engine (for modkit)
+        uses: actions/checkout@v4
+        with:
+          repository: bryanthaboi/gen1recomp
+          path: .engine
+          fetch-depth: 1
+
+      - name: Install luajit
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq luajit
+
+      - name: Check the tag matches the manifest
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c 'import json; print(json.load(open("field_notes/manifest.json"))["version"])')
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "manifest says $VERSION but the tag is $TAG" >&2
+            exit 1
+          fi
+
+      - name: Tests
+        run: |
+          set -euo pipefail
+          luajit tools/test.lua
+          luajit tools/smoke.lua
+          sh tools/parity.sh
+
+      - name: Build
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG#v}"
+          mkdir -p dist
+          cd .engine
+          python3 tools/modkit.py validate "$GITHUB_WORKSPACE/field_notes" --strict
+          python3 tools/modkit.py lint "$GITHUB_WORKSPACE/field_notes"
+          python3 tools/modkit.py pack "$GITHUB_WORKSPACE/field_notes" -o "$GITHUB_WORKSPACE/dist/field_notes-$VERSION.zip"
+
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "Field Notes $TAG" \
+              --notes "Field Notes ${TAG#v}. Import field_notes-${TAG#v}.zip from the launcher."
+          fi

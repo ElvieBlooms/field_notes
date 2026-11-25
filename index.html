@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d4a">
+<link rel="icon" href="data:,">
+<title>Field Notes</title>
+<style>
+  :root {
+    --bg: #f6f8f5; --card: #ffffff; --ink: #1d2a21; --muted: #66746a;
+    --line: #d8e3da; --accent: #2f7d4a; --accent-soft: #e2f1e6;
+    --done: #2f8f5b; --done-soft: #e3f4ea; --issue: #c62f3a; --issue-soft: #fde4e6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141a16; --card: #1c241f; --ink: #e8f1ea; --muted: #9db0a2;
+      --line: #2e3a32; --accent: #6fcf97; --accent-soft: #233528;
+      --done: #6fcf97; --done-soft: #1f3328; --issue: #ff7b84; --issue-soft: #3d1f23;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: #2f7d4a; color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  .top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .top h1 { all: unset; flex: 1 1 auto; font-size: 17px; font-weight: 650; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .top h1::after { content: " \25BE"; opacity: .8; font-size: 13px; }
+  .top select { font: inherit; font-size: 13.5px; color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 4px 6px; }
+  .top select option { color: #000; }
+  .bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; display: flex; }
+  .bar span { display: block; height: 100%; }
+  .bar .d { background: #fff; }
+  .bar .i { background: #ffc2c8; }
+  .stats { font-size: 13px; margin-top: 5px; opacity: .95; }
+  .tools { display: flex; gap: 5px; margin-top: 8px; }
+  .tools button, .tools label {
+    flex: 1 1 auto; text-align: center; white-space: nowrap;
+    font: inherit; font-size: 13.5px; color: #fff; background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 4px; cursor: pointer;
+  }
+  .tools button[aria-pressed="true"] { background: #fff; color: #2f7d4a; }
+  main { max-width: 760px; margin: 0 auto; padding: 10px 12px 60px; }
+  .intro, .notes { color: var(--muted); font-size: 14px; }
+  .intro p, .notes p { margin: 6px 0; }
+  .notes ul, .intro ul { margin: 4px 0; padding-left: 20px; }
+  details.about { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 8px 0 14px; }
+  details.about summary { cursor: pointer; font-weight: 600; color: var(--ink); }
+  section { margin: 18px 0; scroll-margin-top: 150px; }
+  section h2 { font-size: 16px; margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  section h2 small { color: var(--muted); font-weight: 500; font-size: 13px; white-space: nowrap; }
+  ul.items { list-style: none; margin: 8px 0 0; padding: 0; }
+  li.item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; }
+  li.item > button {
+    all: unset; box-sizing: border-box; display: flex; gap: 10px; width: 100%;
+    padding: 10px 12px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  li.item > button:focus-visible { outline: 2px solid var(--accent); border-radius: 10px; }
+  .box {
+    flex: 0 0 24px; height: 24px; border-radius: 6px; border: 2px solid var(--line);
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; margin-top: 1px;
+  }
+  .auto { color: var(--muted); font-size: 12px; margin-left: 4px; white-space: nowrap; }
+  li.done { background: var(--done-soft); border-color: transparent; }
+  li.done .box { background: var(--done); border-color: var(--done); color: #fff; }
+  li.done .text { color: var(--muted); }
+  li.issue { background: var(--issue-soft); border-color: var(--issue); }
+  li.issue .box { background: var(--issue); border-color: var(--issue); color: #fff; }
+  .note { padding: 0 12px 10px 46px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .tags button { font: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: .02em; border-radius: 14px; padding: 4px 10px; border: 1px solid var(--issue); background: var(--card); color: var(--issue); cursor: pointer; }
+  .tags button[aria-pressed="true"] { background: var(--issue); color: #fff; }
+  .where { color: var(--muted); font-size: 12.5px; margin-bottom: 6px; }
+  .note textarea {
+    width: 100%; min-height: 54px; font: inherit; font-size: 15px; color: var(--ink);
+    background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; resize: vertical;
+  }
+  body.hide-done li.done { display: none; }
+  body.hide-done section.complete { display: none; }
+  dialog { border: none; border-radius: 14px; padding: 0; width: min(92vw, 560px); background: var(--card); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  dialog .head { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
+  dialog .body { padding: 8px 14px 14px; max-height: 72vh; overflow: auto; }
+  dialog h3 { font-size: 14px; margin: 14px 0 4px; color: var(--muted); font-weight: 600; }
+  dialog .x { all: unset; cursor: pointer; padding: 4px 8px; color: var(--muted); }
+  .jump { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 10px; width: 100%; padding: 9px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .jump small { color: var(--muted); white-space: nowrap; }
+  .jump.flagged small { color: var(--issue); }
+  .jump.current span { color: var(--accent); font-weight: 650; }
+  textarea.report { width: 100%; min-height: 220px; font: 13px/1.4 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .row button, .row label { font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 12px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+  .row button.danger { color: var(--issue); }
+  .row input[type=url] { flex: 1 1 220px; font: inherit; font-size: 14px; border-radius: 8px; padding: 7px 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  #toast {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 20px; font-size: 14px;
+    opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; }
+  .status { padding: 30px 0; text-align: center; color: var(--muted); }
+  strong { color: var(--ink); }
+  li.done strong { color: inherit; }
+  code { font-size: 90%; }
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="title" role="button" tabindex="0" title="Choose a checklist">Field Notes</h1>
+    <select id="version" aria-label="Version you're playing" hidden></select>
+  </div>
+  <div class="bar" aria-hidden="true"><span class="d" id="barDone"></span><span class="i" id="barIssue"></span></div>
+  <div class="stats" id="stats">Loading...</div>
+  <div class="tools">
+    <button id="btnSections" type="button">Sections</button>
+    <button id="btnHide" type="button" aria-pressed="false">Hide done</button>
+    <button id="btnReport" type="button">Report</button>
+    <button id="btnExport" type="button">Export</button>
+    <label for="importFile">Import</label>
+    <input id="importFile" type="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main id="main"><div class="status">Loading...</div></main>
+
+<dialog id="dlgPick">
+  <div class="head">Choose a checklist <button class="x" type="button" data-close>Close</button></div>
+  <div class="body">
+    <div id="recentList"></div>
+    <h3>Built in</h3>
+    <div id="builtinList"></div>
+    <h3>From a link</h3>
+    <p class="intro">Any markdown checklist on the web: a raw GitHub link to your mod's walkthrough, say.</p>
+    <form class="row" id="urlForm">
+      <input type="url" id="urlInput" placeholder="https://raw.githubusercontent.com/..." required>
+      <button type="submit">Open</button>
+    </form>
+    <h3>From a file</h3>
+    <div class="row">
+      <label for="mdFile">Open a .md file</label>
+      <input id="mdFile" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+      <button type="button" id="btnShare">Copy a link to this checklist</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgSections">
+  <div class="head">Sections <button class="x" type="button" data-close>Close</button></div>
+  <div class="body" id="sectionList"></div>
+</dialog>
+
+<dialog id="dlgReport">
+  <div class="head">Report <button class="x" type="button" data-close>Close</button></div>
+  <div class="body">
+    <p class="intro">Your flagged lines, tags and notes, ready to paste into a Discord thread or a GitHub issue.</p>
+    <textarea class="report" id="reportText" readonly></textarea>
+    <div class="row">
+      <button type="button" id="btnCopy">Copy</button>
+      <button type="button" id="btnShareReport">Share</button>
+      <button type="button" id="btnClear" class="danger">Clear all ticks</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// Field Notes, the web page.  Reads a markdown checklist the same way the
+// in-game mod does (field_notes/lib/checklist.lua): "# " names it, "## "
+// starts a section, "- [ ] " lines are items, <!-- --> comments are left
+// out, and a line's key is "section|text", so ticks line up with the game's
+// and survive lines being added or moved around them.  Settings in braces at
+// the end of a line ({only: red}, {map: ...}) are left out of the text and
+// the key; {only: ...} lines show for the version picked at the top.
+//
+// Ticks live in this browser (localStorage), one set per checklist.  Export
+// and Import move them between devices and to and from the game, as a
+// "field-notes" JSON tick file.
+
+const REPO_RAW = "https://raw.githubusercontent.com/ElvieBlooms/field_notes/main/field_notes/checklists/";
+const BUILTINS = [
+  { name: "red-blue", title: "Pokémon Red and Blue" },
+  { name: "yellow", title: "Pokémon Yellow" },
+  { name: "gold-silver", title: "Pokémon Gold and Silver" },
+  { name: "crystal", title: "Pokémon Crystal" },
+  { name: "ruby-sapphire", title: "Pokémon Ruby and Sapphire" },
+  { name: "emerald", title: "Pokémon Emerald" },
+  { name: "firered-leafgreen", title: "Pokémon FireRed and LeafGreen" },
+];
+const VERSIONS = ["red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen"];
+const VERSION_NAMES = { red: "Red", blue: "Blue", yellow: "Yellow", gold: "Gold", silver: "Silver", crystal: "Crystal",
+  ruby: "Ruby", sapphire: "Sapphire", emerald: "Emerald", firered: "FireRed", leafgreen: "LeafGreen" };
+const GROUPS = { gen1: ["red", "blue", "yellow"], gen2: ["gold", "silver", "crystal"],
+  gen3: ["ruby", "sapphire", "emerald", "firered", "leafgreen"], rse: ["ruby", "sapphire", "emerald"], frlg: ["firered", "leafgreen"] };
+const TAGS = ["VISUAL", "TEXT", "AUDIO", "CRASH", "SOFTLOCK"];
+const FORMAT = "field-notes";
+const P = "fieldNotes.";
+
+let current = null;   // { id, title, url? }
+let body = "";        // the checklist's markdown
+let list = null;      // parsed, for the chosen version
+let state = { marks: {}, notes: {}, updated: null };
+
+// ---------- storage (a private window or a full disk can refuse it)
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(P + key)); } catch (e) { return null; }
+}
+function store(key, value) {
+  try { localStorage.setItem(P + key, JSON.stringify(value)); return true; } catch (e) { return false; }
+}
+function saveState() {
+  state.updated = new Date().toISOString();
+  if (!store("ticks:" + current.id, state)) toast("Couldn't save in this browser. Export to keep your ticks.");
+}
+
+// ---------- parsing, matching checklist.lua
+function clean(text) {
+  return text.replace(/\*\*(.*?)\*\*/g, "$1").replace(/`(.*?)`/g, "$1")
+    .replace(/\[(.*?)\]\((.*?)\)/g, "$1").trim();
+}
+// "text {a: b; c: d}" -> [text, [[key, value], ...]]
+function settings(text) {
+  const found = [];
+  for (;;) {
+    const m = text.match(/^([\s\S]*?)\s*\{([^{}]*)\}\s*$/);
+    if (!m) break;
+    const group = [];
+    let plain = false;
+    for (const part of m[2].split(";")) {
+      if (part === "") continue;
+      const kv = part.match(/^\s*([A-Za-z_]+)\s*:\s*([\s\S]*?)\s*$/);
+      if (!kv) { plain = true; break; }
+      group.push([kv[1].toLowerCase(), kv[2]]);
+    }
+    if (plain || group.length === 0) break;
+    found.unshift(...group);
+    text = m[1];
+  }
+  return [text, found];
+}
+function versionsOf(value) {
+  const set = new Set();
+  for (const w of value.toLowerCase().match(/[a-z0-9_]+/g) || []) {
+    if (GROUPS[w]) GROUPS[w].forEach(v => set.add(v));
+    else if (VERSIONS.includes(w)) set.add(w);
+  }
+  return set.size ? set : null;
+}
+function readSettings(found, into) {
+  for (const [k, v] of found) {
+    if (k === "only") into.only = versionsOf(v) || into.only;
+    else if (k === "map" || k === "caught" || k === "flag") into.auto = true;
+  }
+}
+function parse(text, version) {
+  const out = { title: "Checklist", intro: [], sections: [], items: [], versions: new Set() };
+  let section = null, hidden = false, inComment = false;
+  const shown = only => !only || !version || only.has(version);
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw;
+    if (inComment) { if (line.includes("-->")) inComment = false; continue; }
+    if (/^\s*<!--/.test(line)) { if (!line.includes("-->")) inComment = true; continue; }
+    if (line.trim() === "") {
+      if (!section) out.intro.push(""); else if (!hidden) section.notes.push("");
+      continue;
+    }
+    let m;
+    if ((m = line.match(/^#\s+(.+)$/)) && out.sections.length === 0 && !section) {
+      out.title = clean(settings(m[1])[0]);
+    } else if ((m = line.match(/^##\s+(.+)$/))) {
+      const [t, found] = settings(m[1]);
+      const s = { title: clean(t), notes: [], items: [] };
+      readSettings(found, s);
+      if (s.only) s.only.forEach(v => out.versions.add(v));
+      hidden = !shown(s.only);
+      section = s;
+      if (!hidden) out.sections.push(s);
+    } else if ((m = line.match(/^\s*[-*]\s+\[[ xX]\]\s+(.+)$/))) {
+      if (hidden) continue;
+      if (!section) { section = { title: "General", notes: [], items: [] }; out.sections.push(section); }
+      const [t, found] = settings(m[1]);
+      const item = { section, raw: t, text: clean(t) };
+      readSettings(found, item);
+      if (item.only) item.only.forEach(v => out.versions.add(v));
+      if (shown(item.only) && item.text !== "") {
+        item.key = section.title + "|" + item.text;
+        section.items.push(item); out.items.push(item);
+      }
+    } else if (!hidden) {
+      (section ? section.notes : out.intro).push(line);
+    }
+  }
+  return out;
+}
+
+// ---------- a little markdown for notes and item text (bold, code, links)
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+function inline(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`(.+?)`/g, "<code>$1</code>")
+    .replace(/\[(.+?)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function prose(lines) {
+  let html = "", para = [], bullets = [];
+  const flushP = () => { if (para.length) html += "<p>" + inline(para.join(" ")) + "</p>"; para = []; };
+  const flushB = () => { if (bullets.length) html += "<ul>" + bullets.map(b => "<li>" + inline(b) + "</li>").join("") + "</ul>"; bullets = []; };
+  for (const l of lines) {
+    const b = l.match(/^\s*[-*]\s+(.+)$/);
+    if (b) { flushP(); bullets.push(b[1]); }
+    else if (l.trim() === "") { flushP(); flushB(); }
+    else { flushB(); para.push(l.trim()); }
+  }
+  flushP(); flushB();
+  return html;
+}
+
+// ---------- counts
+function counts(items) {
+  let done = 0, issues = 0;
+  for (const it of items) {
+    const m = state.marks[it.key];
+    if (m === "done") done++; else if (m === "issue") issues++;
+  }
+  return { done, issues, total: items.length };
+}
+function countLabel(c) {
+  return c.done + "/" + c.total + (c.issues ? " · " + c.issues + " flagged" : "");
+}
+
+// ---------- notes: text on the web, tables from the game ({ where, tags, log, ... })
+function noteOf(key) {
+  const n = state.notes[key];
+  if (!n) return {};
+  if (typeof n === "string") return { text: n };
+  return n;
+}
+function setNote(key, patch) {
+  const n = Object.assign({}, noteOf(key), patch);
+  for (const k of Object.keys(n)) {
+    if (n[k] === "" || n[k] == null || (Array.isArray(n[k]) && n[k].length === 0)) delete n[k];
+  }
+  if (Object.keys(n).length) state.notes[key] = n; else delete state.notes[key];
+  saveState();
+}
+
+// ---------- rendering
+const main = document.getElementById("main");
+const sectionEls = [];
+
+function render() {
+  document.getElementById("title").textContent = list.title;
+  document.title = list.title + " · Field Notes";
+  main.innerHTML = "";
+  sectionEls.length = 0;
+
+  const about = document.createElement("details");
+  about.className = "about";
+  const aboutSections = list.sections.filter(s => s.items.length === 0);
+  about.innerHTML = "<summary>About this checklist</summary><div class='intro'>" +
+    prose(list.intro) +
+    "<p>Tap a line to tick it, tap again to flag a problem (pick a tag, add a note), and once more to clear it. " +
+    "Ticks are kept in this browser, separately for each checklist. <strong>Export</strong> saves them as a tick file: " +
+    "put it in the <code>field_notes/ticks</code> folder in the game's save folder and use <strong>LOAD TICKS FILE</strong> " +
+    "in Field Notes' MENU to carry on in the game. <strong>Import</strong> takes a tick file saved by the game the same way.</p>" +
+    aboutSections.map(s => "<h3>" + esc(s.title) + "</h3>" + prose(s.notes)).join("") +
+    "</div>";
+  main.appendChild(about);
+
+  list.sections.forEach((s, si) => {
+    if (s.items.length === 0) return;
+    const el = document.createElement("section");
+    el.id = "s" + si;
+    const h = document.createElement("h2");
+    h.innerHTML = esc(s.title) + " <small></small>";
+    el.appendChild(h);
+    const notes = prose(s.notes);
+    if (notes) { const n = document.createElement("div"); n.className = "notes"; n.innerHTML = notes; el.appendChild(n); }
+    const ul = document.createElement("ul");
+    ul.className = "items";
+    for (const it of s.items) ul.appendChild(itemEl(it));
+    el.appendChild(ul);
+    main.appendChild(el);
+    sectionEls.push({ s, el, small: h.querySelector("small") });
+  });
+  refresh();
+}
+
+function itemEl(it) {
+  const li = document.createElement("li");
+  li.className = "item";
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.innerHTML = '<span class="box" aria-hidden="true"></span><span class="text">' + inline(it.raw.trim()) +
+    (it.auto ? '<span class="auto" title="Ticks itself in the game">auto</span>' : "") + "</span>";
+  btn.addEventListener("click", () => cycle(it));
+  li.appendChild(btn);
+  it.li = li; it.btn = btn;
+  paint(it);
+  return li;
+}
+
+function paint(it) {
+  const m = state.marks[it.key];
+  it.li.className = "item" + (m ? " " + m : "");
+  it.li.querySelector(".box").textContent = m === "done" ? "✓" : m === "issue" ? "!" : "";
+  it.btn.setAttribute("aria-label", it.text + (m === "done" ? ", ticked" : m === "issue" ? ", flagged" : ""));
+  let note = it.li.querySelector(".note");
+  if (m !== "issue") { if (note) note.remove(); return; }
+  if (note) return;
+  const n = noteOf(it.key);
+  note = document.createElement("div");
+  note.className = "note";
+  const tags = document.createElement("div");
+  tags.className = "tags";
+  const chosen = new Set(Array.isArray(n.tags) ? n.tags : []);
+  for (const t of TAGS) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = t;
+    b.setAttribute("aria-pressed", chosen.has(t) ? "true" : "false");
+    b.addEventListener("click", () => {
+      if (chosen.has(t)) chosen.delete(t); else chosen.add(t);
+      b.setAttribute("aria-pressed", chosen.has(t) ? "true" : "false");
+      setNote(it.key, { tags: TAGS.filter(x => chosen.has(x)) });
+    });
+    tags.appendChild(b);
+  }
+  note.appendChild(tags);
+  if (n.where || n.shot) {
+    const w = document.createElement("div");
+    w.className = "where";
+    w.textContent = [n.where ? "Flagged in the game at " + n.where : "", n.shot ? "screenshot " + n.shot : ""].filter(Boolean).join(", ");
+    note.appendChild(w);
+  }
+  const ta = document.createElement("textarea");
+  ta.placeholder = "What happened, and where?";
+  ta.value = n.text || "";
+  ta.addEventListener("input", () => setNote(it.key, { text: ta.value.trim() ? ta.value : "" }));
+  note.appendChild(ta);
+  it.li.appendChild(note);
+}
+
+function cycle(it) {
+  const m = state.marks[it.key];
+  const next = m == null ? "done" : m === "done" ? "issue" : null;
+  if (next) state.marks[it.key] = next; else { delete state.marks[it.key]; delete state.notes[it.key]; }
+  saveState();
+  paint(it);
+  refresh();
+}
+
+function refresh() {
+  const c = counts(list.items);
+  const pct = n => (c.total ? (100 * n / c.total) : 0) + "%";
+  document.getElementById("barDone").style.width = pct(c.done);
+  document.getElementById("barIssue").style.width = pct(c.issues);
+  const keys = new Set(list.items.map(i => i.key));
+  const stray = Object.keys(state.marks).filter(k => !keys.has(k)).length;
+  document.getElementById("stats").textContent = c.done + " of " + c.total + " ticked" +
+    (c.issues ? " · " + c.issues + " flagged" : "") +
+    (stray ? " · " + stray + " for lines not shown" : "");
+  for (const { s, el, small } of sectionEls) {
+    const sc = counts(s.items);
+    small.textContent = countLabel(sc);
+    el.classList.toggle("complete", sc.done === sc.total);
+  }
+}
+
+// ---------- versions
+const versionSel = document.getElementById("version");
+function chooseVersion() {
+  const all = parse(body, null);
+  const found = VERSIONS.filter(v => all.versions.has(v));
+  versionSel.innerHTML = "";
+  if (!found.length) { versionSel.hidden = true; return null; }
+  for (const v of found) {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = VERSION_NAMES[v];
+    versionSel.appendChild(o);
+  }
+  const params = new URLSearchParams(location.search);
+  let v = params.get("v") || load("version:" + current.id);
+  if (!found.includes(v)) v = found[0];
+  versionSel.value = v;
+  versionSel.hidden = false;
+  return v;
+}
+versionSel.addEventListener("change", () => {
+  store("version:" + current.id, versionSel.value);
+  list = parse(body, versionSel.value);
+  render();
+});
+
+// ---------- opening a checklist
+function idFor(source) {
+  if (source.builtin) return "builtin:" + source.builtin;
+  if (source.url) return "url:" + source.url;
+  return "file:" + source.file;
+}
+async function fetchText(urls) {
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (r.ok) return await r.text();
+    } catch (e) {}
+  }
+  return null;
+}
+async function open(source, opts) {
+  opts = opts || {};
+  const id = idFor(source);
+  let text = opts.text || null;
+  if (!text && source.builtin) text = await fetchText(["field_notes/checklists/" + source.builtin + ".md", REPO_RAW + source.builtin + ".md"]);
+  if (!text && source.url) text = await fetchText([source.url]);
+  if (text) store("body:" + id, text);
+  else text = load("body:" + id);
+  if (!text) {
+    toast(source.url ? "Couldn't load that link. Check it's a raw markdown file." : "Couldn't load that checklist.");
+    return false;
+  }
+  current = { id, url: source.url, builtin: source.builtin, file: source.file };
+  body = text;
+  const saved = load("ticks:" + id);
+  state = saved && saved.marks ? { marks: saved.marks, notes: saved.notes || {}, updated: saved.updated } : { marks: {}, notes: {}, updated: null };
+  list = parse(body, chooseVersion());
+  current.title = list.title;
+  store("last", source);
+  const recent = (load("recent") || []).filter(r => idFor(r.source) !== id);
+  recent.unshift({ source, title: list.title });
+  store("recent", recent.slice(0, 8));
+  if (!opts.quiet) {
+    const params = new URLSearchParams();
+    if (source.builtin) params.set("list", source.builtin);
+    if (source.url) params.set("url", source.url);
+    history.replaceState(null, "", params.toString() ? "?" + params.toString() : location.pathname);
+  }
+  adoptOldPinkTicks();
+  render();
+  return true;
+}
+
+// The Pokémon Pink beta page kept its ticks under its own name on this site.
+function adoptOldPinkTicks() {
+  if (Object.keys(state.marks).length || load("pinkMoved")) return;
+  let old;
+  try { old = JSON.parse(localStorage.getItem("pinkChecklist.v1")); } catch (e) { return; }
+  if (!old || !old.marks) return;
+  const keys = new Set(list.items.map(i => i.key));
+  const matching = Object.keys(old.marks).filter(k => keys.has(k));
+  if (!matching.length) return;
+  if (!confirm("Bring over your " + matching.length + " ticks from the old Pokémon Pink checklist page?")) return;
+  state = { marks: Object.assign({}, old.marks), notes: Object.assign({}, old.notes || {}), updated: null };
+  saveState();
+  store("pinkMoved", true);
+}
+
+// ---------- the picker
+const dlgPick = document.getElementById("dlgPick");
+function showPicker() {
+  const recent = (load("recent") || []);
+  const recentBox = document.getElementById("recentList");
+  recentBox.innerHTML = recent.length ? "<h3>Recent</h3>" : "";
+  for (const r of recent) recentBox.appendChild(pickButton(r.title, r.source, r.source.url || (r.source.file ? "your file" : "")));
+  const builtins = document.getElementById("builtinList");
+  builtins.innerHTML = "";
+  for (const b of BUILTINS) builtins.appendChild(pickButton(b.title, { builtin: b.name }, ""));
+  dlgPick.showModal();
+}
+function pickButton(title, source, note) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "jump" + (current && idFor(source) === current.id ? " current" : "");
+  const n = note && note.length > 40 ? note.slice(0, 37) + "..." : note;
+  b.innerHTML = "<span>" + esc(title) + "</span><small>" + esc(n || "") + "</small>";
+  b.addEventListener("click", async () => {
+    let text = null;
+    if (source.file) text = load("body:" + idFor(source));
+    if (await open(source, { text })) dlgPick.close();
+  });
+  return b;
+}
+document.getElementById("title").addEventListener("click", showPicker);
+document.getElementById("title").addEventListener("keydown", e => { if (e.key === "Enter") showPicker(); });
+document.getElementById("urlForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const url = document.getElementById("urlInput").value.trim();
+  if (url && await open({ url })) dlgPick.close();
+});
+document.getElementById("mdFile").addEventListener("change", async ev => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  if (await open({ file: file.name }, { text: await file.text() })) dlgPick.close();
+});
+document.getElementById("btnShare").addEventListener("click", async () => {
+  if (!current || current.file) return toast("A file from your device can't be shared as a link. Put it online and open it by link.");
+  const url = location.origin + location.pathname + location.search;
+  try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link:", url); }
+});
+
+// ---------- sections
+const dlgSections = document.getElementById("dlgSections");
+document.getElementById("btnSections").addEventListener("click", () => {
+  const box = document.getElementById("sectionList");
+  box.innerHTML = "";
+  for (const { s, el } of sectionEls) {
+    const sc = counts(s.items);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "jump" + (sc.issues ? " flagged" : "");
+    b.innerHTML = "<span>" + esc(s.title) + "</span><small>" + countLabel(sc) + "</small>";
+    b.addEventListener("click", () => {
+      dlgSections.close();
+      if (document.body.classList.contains("hide-done") && el.classList.contains("complete")) toggleHide(false);
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    box.appendChild(b);
+  }
+  dlgSections.showModal();
+});
+
+// ---------- hide done
+const btnHide = document.getElementById("btnHide");
+function toggleHide(on) {
+  document.body.classList.toggle("hide-done", on);
+  btnHide.setAttribute("aria-pressed", on ? "true" : "false");
+  store("hide", on);
+}
+btnHide.addEventListener("click", () => toggleHide(!document.body.classList.contains("hide-done")));
+
+// ---------- report
+const dlgReport = document.getElementById("dlgReport");
+function reportText() {
+  const c = counts(list.items);
+  const v = versionSel.hidden ? "" : " (" + VERSION_NAMES[versionSel.value] + ")";
+  const lines = [list.title + v + " report", "Ticked " + c.done + " of " + c.total + ", flagged " + c.issues, ""];
+  for (const s of list.sections) {
+    const flagged = s.items.filter(i => state.marks[i.key] === "issue");
+    if (!flagged.length) continue;
+    lines.push(s.title + ":");
+    for (const it of flagged) {
+      const n = noteOf(it.key);
+      lines.push("- " + it.text + (Array.isArray(n.tags) && n.tags.length ? " [" + n.tags.join(", ") + "]" : ""));
+      if (n.text && n.text.trim()) lines.push("  " + n.text.trim().replace(/\n/g, "\n  "));
+      if (n.where) lines.push("  flagged in the game at " + n.where);
+      if (n.shot) lines.push("  screenshot: " + n.shot);
+    }
+    lines.push("");
+  }
+  if (!c.issues) lines.push("Nothing flagged.");
+  return lines.join("\n").trim();
+}
+document.getElementById("btnReport").addEventListener("click", () => {
+  document.getElementById("reportText").value = reportText();
+  dlgReport.showModal();
+});
+document.getElementById("btnCopy").addEventListener("click", async () => {
+  const ta = document.getElementById("reportText");
+  try { await navigator.clipboard.writeText(ta.value); toast("Copied"); }
+  catch (e) { ta.select(); document.execCommand("copy"); toast("Copied"); }
+});
+document.getElementById("btnShareReport").addEventListener("click", async () => {
+  const text = document.getElementById("reportText").value;
+  if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} }
+  else toast("Sharing isn't available here. Use Copy instead.");
+});
+document.getElementById("btnClear").addEventListener("click", () => {
+  if (!confirm("Clear every tick and note for this checklist on this device? Export first if you want to keep them.")) return;
+  state = { marks: {}, notes: {}, updated: null };
+  saveState();
+  dlgReport.close();
+  render();
+  toast("Cleared");
+});
+
+// ---------- export and import
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes());
+}
+function safeName(id) {
+  return id.replace(/^[a-z]+:/, "").replace(/^https?:\/\/.*\//, "").replace(/\.md$/i, "").replace(/[^A-Za-z0-9_-]+/g, "-").slice(0, 60) || "checklist";
+}
+document.getElementById("btnExport").addEventListener("click", async () => {
+  const data = {
+    format: FORMAT, version: 1,
+    checklist: { id: current.id, title: list.title }, walkthrough: list.title,
+    exported: new Date().toISOString(), from: "web",
+    marks: state.marks, notes: state.notes,
+  };
+  const name = safeName(current.id) + "-" + stamp() + ".json";
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  // phones: offer the share sheet (Files, Drive, a chat) when it takes files
+  try {
+    const file = new File([blob], name, { type: "application/json" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: name });
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Saved " + name);
+});
+
+document.getElementById("importFile").addEventListener("change", async (ev) => {
+  const file = ev.target.files && ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch (e) { return toast("That file isn't a tick file."); }
+  if (!data || (data.format !== FORMAT && data.format !== "pokepink-checklist") || typeof data.marks !== "object") {
+    return toast("That file isn't a tick file.");
+  }
+  const marks = {}, notes = {};
+  for (const [k, v] of Object.entries(data.marks)) if (v === "done" || v === "issue") marks[k] = v;
+  for (const [k, v] of Object.entries(data.notes || {})) if (marks[k] === "issue") notes[k] = typeof v === "string" ? { text: v } : v;
+  const keys = new Set(list.items.map(i => i.key));
+  const known = Object.keys(marks).filter(k => keys.has(k)).length;
+  if (!known) {
+    const t = data.checklist && data.checklist.title || data.walkthrough;
+    return toast("None of that file's lines are in this checklist" + (t ? " (it's for " + t + ")" : "") + ".");
+  }
+  const have = Object.keys(state.marks).length;
+  if (have && !confirm("Replace the " + have + " ticks for this checklist with the " + Object.keys(marks).length + " in this file?")) return;
+  state = { marks, notes, updated: null };
+  saveState();
+  render();
+  toast("Imported " + known + " ticks" + (data.exported ? " from " + data.exported.slice(0, 10) : ""));
+});
+
+// ---------- dialogs close on their Close button or a tap outside
+for (const d of document.querySelectorAll("dialog")) {
+  d.querySelector("[data-close]").addEventListener("click", () => d.close());
+  d.addEventListener("click", e => { if (e.target === d) d.close(); });
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+}
+
+// ---------- start: ?list=red-blue, ?url=..., the last one opened, or the picker
+(async function start() {
+  if (load("hide")) toggleHide(true);
+  const params = new URLSearchParams(location.search);
+  let source = null;
+  if (params.get("url")) source = { url: params.get("url") };
+  else if (params.get("list") && BUILTINS.some(b => b.name === params.get("list"))) source = { builtin: params.get("list") };
+  else source = load("last");
+  const opened = source && await open(source, { quiet: !params.toString(), text: source.file ? load("body:" + idFor(source)) : null });
+  if (!opened) {
+    main.innerHTML = '<div class="status">Choose a checklist to start. Tap the title at the top any time to change it.</div>';
+    document.getElementById("stats").textContent = "No checklist open";
+    showPicker();
+  }
+})();
+</script>
+</body>
+</html>
