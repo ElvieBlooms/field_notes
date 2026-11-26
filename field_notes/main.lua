@@ -83,10 +83,27 @@ return function(mod)
     { id = "builtin:ruby-sapphire", file = "ruby-sapphire.md", versions = { "ruby", "sapphire" } },
     { id = "builtin:emerald", file = "emerald.md", versions = { "emerald" } },
     { id = "builtin:firered-leafgreen", file = "firered-leafgreen.md", versions = { "firered", "leafgreen" } },
+    -- the Pokémon Pink beta walkthrough (ElvieBlooms/pokepink-g1r docs/WALKTHROUGH.md),
+    -- bundled for now; its lines and keys are Test Checklist's, so ticks carry over
+    { id = "builtin:pokepink", file = "pokepink.md", versions = { "yellow" }, pink = true },
   }
+  -- Playing Pokémon Pink: its cart, or its partner mod loaded on Yellow.
+  local function pinkPlaying()
+    local okS, SaveData = pcall(require, "src.core.SaveData")
+    local okC, cart = pcall(function() return okS and SaveData.getCart and SaveData.getCart() end)
+    if okC and type(cart) == "string" and cart:lower():find("pink", 1, true) then return true end
+    local okF, partner = pcall(function() return mod.find and mod.find("pink_partner") end)
+    return okF and partner ~= nil or false
+  end
+
   local function builtinFor(v)
+    if pinkPlaying() then
+      for _, b in ipairs(BUILTINS) do if b.pink then return b end end
+    end
     for _, b in ipairs(BUILTINS) do
-      for _, bv in ipairs(b.versions) do if bv == v then return b end end
+      if not b.pink then
+        for _, bv in ipairs(b.versions) do if bv == v then return b end end
+      end
     end
     return nil
   end
@@ -110,7 +127,7 @@ return function(mod)
     local out, v = {}, version()
     local mine = builtinFor(v)
     if mine then
-      out[#out + 1] = { id = mine.id, kind = "builtin", builtin = mine, note = "this game" }
+      out[#out + 1] = { id = mine.id, kind = "builtin", builtin = mine, note = mine.pink and "Pink beta" or "this game" }
     end
     for _, id in ipairs(registeredOrder) do
       local r = registered[id]
@@ -126,7 +143,9 @@ return function(mod)
         path = "test_checklist/walkthrough.md", note = "Test Checklist's" }
     end
     for _, b in ipairs(BUILTINS) do
-      if b ~= mine then out[#out + 1] = { id = b.id, kind = "builtin", builtin = b, note = "other game" } end
+      if b ~= mine then
+        out[#out + 1] = { id = b.id, kind = "builtin", builtin = b, note = b.pink and "Pink beta" or "other game" }
+      end
     end
     for _, src in ipairs(out) do
       if not src.title then

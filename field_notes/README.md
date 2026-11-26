@@ -119,6 +119,12 @@ Each one follows the story with every badge, rival battle, key item and HM,
 and a line for each town, route and dungeon. Version pairs share a file, and
 lines only one version has show only when you're playing it.
 
+The **Pokémon Pink beta** walkthrough is bundled too, for now, until there's
+a fuller Pink checklist. It opens first when you're playing the Pink cart
+(or Yellow with Pink's mods), and ticks from Test Checklist carry over. The
+copy here is a snapshot: the latest one is in the Pink repo, at
+`docs/WALKTHROUGH.md`.
+
 ## Writing your own
 
 Put a markdown file in `field_notes/` in the save folder, say
