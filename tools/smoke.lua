@@ -365,6 +365,19 @@ check("off the screen during a raid", pushes == before)
 raid = false
 both()
 check("back after the raid", mod.exports.secondScreenShown())
+-- turned off during a raid (FIELD NOTES OFF in the Mods manager): the
+-- display is left to the raid, then goes off once the raid lets go
+raid = true
+clock = clock + 2; both()
+check("off the screen again in a raid", not mod.exports.secondScreenShown())
+power = {}
+options.screen = "off"
+both(); both()
+check("no power change while the raid holds", #power == 0, #power)
+raid = false
+both()
+check("display off once the raid ends", power[#power] == false, tostring(power[#power]))
+options.screen = "show"
 -- an older Recomp Achievements without Screen Share counts the old way
 others.recomp_achievements = { exports = { secondScreenShown = function() return true end } }
 before = pushes
