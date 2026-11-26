@@ -30,6 +30,7 @@ return function(mod)
   local Store = lib("store", Json)
   local Files = lib("files")
   local View = lib("view", Checklist)
+  local ScreenShare = lib("screenshare")
 
   local LOG_KEEP = 3000
   local DIR = "field_notes"
@@ -89,6 +90,10 @@ return function(mod)
     end
     return nil
   end
+
+  local VERSION_NAMES = { red = "Red", blue = "Blue", yellow = "Yellow", gold = "Gold", silver = "Silver",
+    crystal = "Crystal", ruby = "Ruby", sapphire = "Sapphire", emerald = "Emerald",
+    firered = "FireRed", leafgreen = "LeafGreen" }
 
   -- checklists other mods hand over through exports.register
   local registered, registeredOrder = {}, {}
@@ -168,7 +173,7 @@ return function(mod)
     end
     local list = Checklist.parse(body, { version = v })
     app.list = list
-    app.info = { id = id, title = list.title, version = v }
+    app.info = { id = id, title = list.title, version = v, versionName = VERSION_NAMES[v or ""] }
     store:use(id, list)
     view:reset()
     dirty = true
@@ -452,6 +457,7 @@ return function(mod)
 
   -- -------- Kanto Gear, the option and the START menu decide where it shows
   local gearOpen, overlayOpen = false, false
+  local share -- lib/screenshare.lua, set up below
   local gear = mod.find and mod.find("kanto_gear")
   local modules = gear and gear.exports and gear.exports.modules
   local viaGear = false
@@ -476,24 +482,58 @@ return function(mod)
       id = "field_notes", label = "Field Notes", category = "Tools", accent = "green",
       description = { "Tick off a checklist as you play,", "flag problems where they happen,", "and export a report with the log." },
       icon = { pal = { g = "3fa34d", p = "e8f5e9", d = "1b5e20" }, rows = rows },
-      open = function() gearOpen = true; dirty = true; return true end,
+      open = function() gearOpen = true; dirty = true; if share then share:claim() end; return true end,
       shown = function() return gearOpen end,
       available = function() return true end,
     })
     viaGear = okR and result == true
   end
 
-  local function secondUp()
+  -- Without Gear, SECOND SCREEN starts Field Notes shown there; CLOSE puts it
+  -- away, and NOTES in the START menu or its button on another mod's screen
+  -- brings it back.
+  local secondOpen = true
+  local function secondShown()
     if mod.options:get("screen") ~= "show" then return false end
     if viaGear then return gearOpen end
-    return true
+    return secondOpen
   end
-  app.closable = function() return overlayOpen or (viaGear and gearOpen) end
+
+  -- Taking turns on the second screen with other mods (lib/screenshare.lua):
+  -- Recomp Achievements carries the same file.  Galar Rising's raid pad only
+  -- says when it's up, so it's listed the old way, as is an older Recomp
+  -- Achievements without the file.
+  share = ScreenShare.new({
+    mod = mod, id = "field_notes", name = "Field Notes",
+    legacy = { "max_raids", "recomp_achievements" },
+    shown = secondShown,
+    available = function() return mod.options:get("screen") == "show" end,
+    open = function()
+      attach()
+      if viaGear then gearOpen = true else secondOpen = true end
+      dirty = true
+    end,
+  })
+  mod.exports.secondScreen = share.exports
+  -- for mods that step aside for one with this name (NaviPlay, Recomp Achievements 2.9.0)
+  mod.exports.secondScreenShown = function() return share.front == true end
+
+  local function hasSecondScreen()
+    local okS, S = pcall(require, "src.render.SecondScreen")
+    return okS and type(S) == "table" and S.usable and S.usable() or false
+  end
+
+  app.closable = function() return overlayOpen or secondShown() end
   app.close = function()
     if overlayOpen then overlayOpen = false
-    else gearOpen = false end
+    elseif viaGear then gearOpen = false
+    else secondOpen = false end
     view:open("list")
     dirty = true
+  end
+  app.peers = function()
+    if overlayOpen then return {} end
+    return share:others()
   end
 
   -- -------- drawing the frame
@@ -515,7 +555,7 @@ return function(mod)
   end
 
   -- -------- the second screen
-  local nextPush, wasUp, touch = 0, false, nil
+  local nextPush, touch = 0, nil
   local function onTouch(action, x, y)
     if action == "down" then
       touch = { x = x, y = y, lastY = y, moved = false }
@@ -532,20 +572,15 @@ return function(mod)
     end
   end
 
-  local screenEnabled = false
   mod.hooks:wrap("render.compose", function(next, renderer, ctx)
     local handled = next(renderer, ctx)
     attach()
     local screen = type(ctx) == "table" and ctx.secondScreen
-    local up = secondUp() and screen and screen.push and screen.usable and screen.usable()
-    if up ~= wasUp then
-      wasUp, dirty = up, true
-      if up and not viaGear and not screenEnabled and screen.setEnabled then
-        screenEnabled = true
-        pcall(screen.setEnabled, true)
-      end
-    end
-    if not up then return handled end
+    if not (screen and screen.push and screen.usable and screen.usable()) then return handled end
+    -- only the mod in front pushes and reads touches; the rest wait
+    local front, regained = share:frame(screen, viaGear)
+    if regained then dirty, touch = true, nil end
+    if not front then return handled end
     for _ = 1, 64 do
       local event = screen.pollTouch and screen.pollTouch()
       if not event then break end
@@ -562,20 +597,22 @@ return function(mod)
     return handled
   end)
 
-  -- -------- the overlay, from the START menu
-  local function hasSecondScreen()
-    local okS, S = pcall(require, "src.render.SecondScreen")
-    return okS and type(S) == "table" and S.usable and S.usable() or false
-  end
+  -- -------- NOTES in the START menu: on the second screen when there is
+  -- one (in front of anything else there), otherwise over the game
   mod.hooks:wrap("ui.start_menu.items", function(next, game, items)
     local mode = mod.options:get("screen")
-    if mode == "menu" or (mode == "show" and not viaGear and not hasSecondScreen()) then
+    if mode ~= "off" then
       mod.ui.insertBefore(items, "OPTION", {
         label = "NOTES",
         onSelect = function()
           attach()
-          overlayOpen, dirty = true, true
-          view:open("list")
+          if mode == "show" and hasSecondScreen() then
+            share.exports.open()
+            view:say("Field Notes is on the second screen", 2)
+          else
+            overlayOpen, dirty = true, true
+            view:open("list")
+          end
         end,
       })
     end

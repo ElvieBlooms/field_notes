@@ -86,6 +86,7 @@ end
 
 -- -------- a pretend mod object
 local hooks, events = {}, {}
+local others = {} -- other mods, by id, as mod.find sees them
 local saveData, options = {}, {}
 local mod
 mod = {
@@ -107,7 +108,7 @@ mod = {
   events = { on = function(_, name, fn) events[name] = events[name] or {}; table.insert(events[name], fn) end },
   hooks = { wrap = function(_, name, fn) hooks[name] = fn end },
   log = { info = function(_, ...) Logger.info(...) end, warn = function(_, ...) Logger.warn(...) end },
-  find = function() return nil end,
+  find = function(id) return others[id] end,
   ui = { insertBefore = function(items, anchor, item)
     for i, it in ipairs(items) do if it.label == anchor then table.insert(items, i, item) return items end end
     items[#items + 1] = item
@@ -142,10 +143,28 @@ local function tap(x, y)
   frame()
 end
 
+-- the new layout (lib/view.lua): a 92px header, then a 52px section row
+FIRST_LINE = 92 + 52 + 12
+-- footer buttons sit right to left from the edge, each at least 96 wide;
+-- the stand-in font is 9px a letter
+local function footerX(labels, want)
+  local x = 720 - 18
+  for i = #labels, 1, -1 do
+    local w = math.max(96, #labels[i] * 9 + 34)
+    x = x - w
+    if labels[i] == want then return x + w / 2 end
+    x = x - 10
+  end
+end
+local footerLabels = { "SECTIONS", "EXPORT", "MENU", "CLOSE" }
+function tapButton(label, labels)
+  tap(footerX(labels or footerLabels, label), 628 - 72 + 30)
+end
+
 -- before a save: drawn, but ticking waits
 frame()
 check("pushed a frame", pushes == 1, pushes)
-tap(100, 64 + 44 + 10)
+tap(100, FIRST_LINE)
 check("no ticks before a save", next(saveData) == nil)
 
 -- a save with Test Checklist ticks in it
@@ -163,9 +182,9 @@ check("left out a line that isn't there", rb and rb.marks["Old|gone"] == nil)
 
 -- the list starts with the Pallet Town heading (44) then the first line
 local firstKey = "Pallet Town|Start a new game: Oak's speech plays, you name yourself and your rival, and you wake up in your room."
-tap(100, 64 + 44 + 10)
+tap(100, FIRST_LINE)
 check("tap ticks", rb.marks[firstKey] == "done", rb.marks[firstKey])
-tap(100, 64 + 44 + 10)
+tap(100, FIRST_LINE)
 check("second tap flags", rb.marks[firstKey] == "issue")
 check("flag notes where", rb.notes[firstKey] and rb.notes[firstKey].where == "PEWTER_CITY (3,4)")
 check("flag keeps the log", rb.notes[firstKey] and #rb.notes[firstKey].log > 0)
@@ -175,8 +194,8 @@ shotCallbacks[1]({ encode = function() return { getString = function() return "P
 check("screenshot saved", disk["field_notes/shots/red-blue-001.png"] == "PNG")
 check("screenshot in the note", rb.notes[firstKey].shot == "field_notes/shots/red-blue-001.png")
 -- quick tags: the pop-up's first button is VISUAL, then DONE is the sixth
-tap(14 + 20 + 30, 260 + 20) -- VISUAL
-tap(14 + 20 + 2 * (((540 - 28 - 40 - 20) / 3) + 10) + 30, 260 + 66 + 20) -- DONE
+tap(18 + 20 + 30, 260 + 20) -- VISUAL
+tap(18 + 20 + 2 * (((720 - 36 - 40 - 20) / 3) + 10) + 30, 260 + 66 + 20) -- DONE
 check("tagged", rb.notes[firstKey].tags and rb.notes[firstKey].tags[1] == "VISUAL",
   rb.notes[firstKey].tags and rb.notes[firstKey].tags[1])
 
@@ -193,8 +212,7 @@ check("other version's line isn't in Red", rb.marks["Route 3 and Mt. Moon|Catch 
 -- report
 mod.exports.report()
 local view = nil
-local footerY = 620 - 72 + 20
-tap(540 / 2, footerY) -- EXPORT
+tapButton("EXPORT")
 local report = disk["field_notes/reports/report-001.txt"]
 check("report written", report ~= nil)
 check("report latest", disk["field_notes/reports/latest.txt"] == report)
@@ -204,8 +222,8 @@ check("report has mods", report and report:find("field_notes 0.1.0", 1, true))
 check("report has the log", report and report:find("boot line", 1, true))
 
 -- MENU > SAVE TICKS FILE (menu rows: CHECKLIST, HIDE DONE, EXPORT, SAVE, LOAD, BACK)
-local function menuRow(n) return 64 + (n - 1) * 52 + 20 end
-tap(540 - 60, footerY) -- MENU
+local function menuRow(n) return 92 + (n - 1) * 64 + 20 end
+tapButton("MENU")
 tap(100, menuRow(4))
 local tickPath
 for path in pairs(disk) do if path:match("^field_notes/ticks/red%-blue%-.*%.json$") then tickPath = path end end
@@ -220,7 +238,7 @@ disk["field_notes/ticks/from-phone.json"] = '{"format":"field-notes","version":1
 tap(100, menuRow(5)) -- still in MENU after saving: LOAD TICKS FILE
 tap(100, menuRow(1)) -- newest file first: the phone's
 -- ticks already exist, so it asks; YES is on the left
-tap(14 + 20 + 30, 340 + 20)
+tap(18 + 20 + 30, 340 + 20)
 lists = saveData.lists
 rb = lists["builtin:red-blue"]
 check("loaded from the web file", rb.marks["Pewter City|Visit the museum. It costs 50 to get in."] == "issue")
@@ -229,12 +247,12 @@ check("web note kept", rb.notes["Pewter City|Visit the museum. It costs 50 to ge
 
 -- a checklist of your own in the save folder, picked from MENU > CHECKLIST
 disk["field_notes/my-mod.md"] = "# My mod test\n\n## Setup\n\n- [ ] Install it\n- [ ] Start the game\n"
-tap(540 - 60, footerY) -- MENU
+tapButton("MENU")
 tap(100, menuRow(1)) -- CHECKLIST
 -- picker: this game's, then files (my-mod.md), then the other games
 tap(100, menuRow(2))
 check("switched checklist", saveData.current == "file:my-mod.md", saveData.current)
-tap(100, 64 + 44 + 10)
+tap(100, FIRST_LINE)
 check("own list ticks separately", saveData.lists["file:my-mod.md"].marks["Setup|Install it"] == "done")
 check("Red/Blue ticks untouched", saveData.lists["builtin:red-blue"].marks["Pewter City|Visit the museum. It costs 50 to get in."] == "issue")
 
@@ -277,6 +295,82 @@ items[2].onSelect()
 frame()
 local consumed = hooks["input.pointer"](function() return false end, mod.game, { phase = "pressed", x = 640, y = 360 })
 check("overlay eats touches", consumed == true)
+
+-- -------- sharing the second screen with Recomp Achievements
+-- The other mod runs the same lib/screenshare.lua, as it ships in Recomp
+-- Achievements, against the same screen.
+update("b") -- close the overlay from the test before
+options.screen = "show"
+pressed = {}
+local power = {}
+screen.setEnabled = function(on) power[#power + 1] = on end
+local ScreenShare = assert(loadstring(readFile("field_notes/lib/screenshare.lua")))()
+local raOpen = false
+local raMod = { find = function(id) return others[id] end, game = mod.game }
+local ra = ScreenShare.new({ mod = raMod, id = "recomp_achievements", name = "Trophies",
+  shown = function() return raOpen end, available = function() return true end,
+  open = function() raOpen = true end })
+others.recomp_achievements = { exports = { secondScreen = ra.exports } }
+others.field_notes = { exports = mod.exports }
+check("Field Notes exports Screen Share", type(mod.exports.secondScreen) == "table" and mod.exports.secondScreen.api == 1)
+local function both()
+  frame()
+  ra:frame(screen, false)
+end
+both()
+local before = pushes
+clock = clock + 2; both()
+check("Field Notes in front while Trophies is closed", pushes > before and mod.exports.secondScreenShown())
+-- the Trophies button on Field Notes' list hands it the screen
+local withPeer = { "TROPHIES", "SECTIONS", "EXPORT", "MENU", "CLOSE" }
+clock = clock + 3; both() -- let the peer scan see Trophies
+tapButton("TROPHIES", withPeer)
+both(); both()
+check("Trophies opened from Field Notes' button", raOpen and ra.front)
+check("Field Notes steps behind", not mod.exports.secondScreenShown())
+before = pushes
+touches[#touches + 1] = "down,100,200"
+both(); clock = clock + 2; both()
+check("no frames from behind", pushes == before, pushes - before)
+check("no touches taken from behind", #touches == 1)
+touches = {}
+-- NOTES in the START menu brings Field Notes back in front
+local items2 = hooks["ui.start_menu.items"](function(_, it) return it end, mod.game, { { label = "OPTION" } })
+items2[1].onSelect()
+both(); both()
+check("NOTES puts Field Notes in front again", mod.exports.secondScreenShown() and not ra.front)
+-- Trophies opened again from its own menu, then closed: Field Notes comes back
+ra.exports.open(); clock = clock + 1; both(); both()
+check("Trophies in front after opening it", ra.front)
+power = {}
+raOpen = false
+both(); both()
+check("Field Notes back when Trophies closes", mod.exports.secondScreenShown())
+local off = false
+for _, on in ipairs(power) do if on == false then off = true end end
+check("display stays on while Field Notes waits", not off)
+-- CLOSE on Field Notes with nothing else waiting turns the display off
+power = {}
+tapButton("CLOSE", { "TROPHIES", "SECTIONS", "EXPORT", "MENU", "CLOSE" })
+both()
+check("display off when the last one closes", power[#power] == false)
+-- Galar Rising's raid pad, the old way: everyone stays off
+items2[1].onSelect()
+both()
+local raid = true
+others.max_raids = { exports = { secondScreenShown = function() return raid end } }
+before = pushes
+clock = clock + 2; both(); clock = clock + 2; both()
+check("off the screen during a raid", pushes == before)
+raid = false
+both()
+check("back after the raid", mod.exports.secondScreenShown())
+-- an older Recomp Achievements without Screen Share counts the old way
+others.recomp_achievements = { exports = { secondScreenShown = function() return true end } }
+before = pushes
+clock = clock + 3; both(); clock = clock + 2; frame()
+check("waits for an old Recomp Achievements", pushes == before)
+others.recomp_achievements = nil
 
 -- a new save on Gold opens Gold and Silver, with its own ticks
 currentVersion = "gold"

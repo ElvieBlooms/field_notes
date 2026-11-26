@@ -10,16 +10,38 @@ It changes nothing in the game itself.
 ## Where it shows
 
 - **On a second screen**, like the AYN Thor's bottom screen or the companion
-  window on desktop, it sits there the whole time you play.
+  window on desktop, it's there from the start. **CLOSE** puts it away, and
+  **NOTES** in the START menu brings it back.
 - **With Kanto Gear installed**, it's an app in Gear's Silph Store instead.
   Install it there and tap its tile; **CLOSE** hands the screen back to Gear.
-- **On a one-screen device**, there's a **NOTES** row in the START menu. It
-  opens Field Notes over the game, and the game waits until you close it.
-  Use the d-pad and buttons or tap the screen.
+- **On a one-screen device**, **NOTES** in the START menu opens Field Notes
+  over the game, and the game waits until you close it. Use the d-pad and
+  buttons or tap the screen.
 
 **FIELD NOTES** in the Mods manager picks between **SECOND SCREEN** (the
 second screen when there is one, the START menu when there isn't), **START
 MENU** (always the START menu) and **OFF**.
+
+The screen is the same size and shape as Recomp Achievements' (720x628, the
+Thor's bottom screen, so it fills it edge to edge), with the same larger text.
+
+### Sharing the second screen
+
+Field Notes and Recomp Achievements take turns on the second screen. Kanto
+Gear isn't needed for this:
+
+- Whichever you opened last is the one you see. The other waits behind it,
+  right where you left it.
+- Each has a button for the other at the bottom of its list (**TROPHIES** in
+  Field Notes, **Field Notes** in Recomp Achievements), so you can switch on
+  the screen itself.
+- Close the one in front and the other comes back. The display only turns
+  off when you close the last one.
+- Both stay off the screen while Galar Rising's raid pad is up, and step
+  aside for NaviPlay as before.
+
+This needs Recomp Achievements 2.9.1 or later. An older one still works,
+but Field Notes waits behind it whenever it's open.
 
 ## Ticking
 
@@ -162,6 +184,30 @@ end
 
 `default = true` is meant for a cart's own mod, where the checklist is the
 point of the cart.
+
+### Sharing the second screen from your own mod
+
+Field Notes and Recomp Achievements share the screen through one small file,
+`lib/screenshare.lua` (Screen Share). Copy it into your mod to take turns
+with them too:
+
+```lua
+local ScreenShare = assert(load(mod:read("screenshare.lua")))()
+local share = ScreenShare.new({
+  mod = mod, id = mod.id, name = "My Mod",
+  shown = function() return myScreenIsOpen end,   -- wants the screen now
+  open = function() myScreenIsOpen = true end,     -- the others' button for you
+})
+mod.exports.secondScreen = share.exports
+-- when the player opens yours: share:claim()
+-- in render.compose, before pushing or polling touches:
+local front, regained = share:frame(ctx.secondScreen)
+if not front then return end
+```
+
+Only the one in front pushes frames, reads touches and turns the display on,
+and `share:others()` lists the mods to show switch buttons for. The file
+explains the rest.
 
 ## Coming from Test Checklist
 
