@@ -209,6 +209,11 @@ check("caught auto-tick", rb.marks["Route 3 and Mt. Moon|Catch Ekans on Route 4.
 emit("pokemon.caught", { species = "SANDSHREW" })
 check("other version's line isn't in Red", rb.marks["Route 3 and Mt. Moon|Catch Sandshrew on Route 4."] == nil)
 
+-- progress, for tool mods such as Chaos Tester
+local prog = mod.exports.progress()
+check("progress export", type(prog) == "table" and prog.total > 0 and prog.done >= 1 and prog.issues >= 1
+  and prog.done + prog.issues <= prog.total, prog and (prog.done .. "/" .. prog.total))
+
 -- report
 mod.exports.report()
 local view = nil

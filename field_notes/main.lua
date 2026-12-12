@@ -740,6 +740,15 @@ return function(mod)
     return true
   end
   mod.exports.report = report
+  -- exports.progress() -> { done, issues, total, title } for the open
+  -- checklist, or nil before a save is loaded.  Read-only; a tool mod such
+  -- as Chaos Tester polls it to show how far a run has got.
+  mod.exports.progress = function()
+    attach()
+    if not store.ready or type(app.list) ~= "table" then return nil end
+    local done, issues, total = Checklist.counts(app.list, store.marks)
+    return { done = done, issues = issues, total = total, title = app.list.title }
+  end
   mod.exports.open = function()
     attach()
     overlayOpen, dirty = true, true
