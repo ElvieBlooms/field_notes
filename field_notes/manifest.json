@@ -1,7 +1,7 @@
 {
   "id": "field_notes",
   "name": "Field Notes",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "api": 3,
   "games": ["gen1", "gen2", "gen3"],
   "entry": "main.lua",

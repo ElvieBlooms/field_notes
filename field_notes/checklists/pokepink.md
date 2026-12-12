@@ -29,112 +29,112 @@ Clefairy, and the real Pikachu is a normal wild Pokémon again.
 
 ## New game and Pallet Town
 
-- [ ] Oak's speech shows Clefairy (not Nidorino or Pikachu), coloured pink.
+- [ ] Oak's speech shows Clefairy (not Nidorino or Pikachu), coloured pink. {goal: REDS_HOUSE_2F}
 - [ ] Just before "First, what is your name?", Oak asks whether you'd like to pick your look. YES opens PRISM; back out of it and Oak carries on with your new look. **Expected:** this is a cart extra, not in Pink.
-- [ ] Walk into the tall grass on Route 1: Oak stops you and catches a wild Clefairy.
-- [ ] In the lab, your rival snatches the other Poké Ball. You receive Clefairy.
-- [ ] Rival battle: he sends out CHARMANDER (L5). **Expected:** Pink gives the rival the manga's Charmander line all game, whatever happens in this fight.
+- [ ] Walk into the tall grass on Route 1: Oak stops you and catches a wild Clefairy. {flag: EVENT_OAK_APPEARED_IN_PALLET}
+- [ ] In the lab, your rival snatches the other Poké Ball. You receive Clefairy. {flag: EVENT_GOT_STARTER; goal: OAKS_LAB}
+- [ ] Rival battle: he sends out CHARMANDER (L5). **Expected:** Pink gives the rival the manga's Charmander line all game, whatever happens in this fight. {flag: EVENT_BATTLED_RIVAL_IN_OAKS_LAB; goal: OAKS_LAB}
 - [ ] Try to put Clefairy in its ball: it pops back out and follows you.
 - [ ] The follower is a pink, animated Clefairy.
 - [ ] Clefairy's voice plays in place of Pikachu's (talk to it, check its mood).
 
 ## Viridian City to Pewter City
 
-- [ ] Route 2: wild Pikachu can appear (L5). Catching one unlocks NOT VERSION EXCLUSIVE.
-- [ ] Route 2 trade house: the trader wants a PIKACHU and gives STARMIE nicknamed ASTRAL.
-- [ ] Viridian Forest: Weedle, Kakuna and Beedrill are back, along with Zubat, Paras, Meowth and Gastly. No Pikachu here.
-- [ ] Route 22 rival: ZUBAT L9, CHARMANDER L8.
-- [ ] Pewter Gym: the guide talks about Clefairy. Brock has GEODUDE L10 and ONIX L12, and uses his own overworld sprite.
-- [ ] Pewter Museum text names Clefairy.
+- [ ] Route 2: wild Pikachu can appear (L5). Catching one unlocks NOT VERSION EXCLUSIVE. {caught: PIKACHU; goal: ROUTE_2}
+- [ ] Route 2 trade house: the trader wants a PIKACHU and gives STARMIE nicknamed ASTRAL. {goal: ROUTE_2_TRADE_HOUSE}
+- [ ] Viridian Forest: Weedle, Kakuna and Beedrill are back, along with Zubat, Paras, Meowth and Gastly. No Pikachu here. {goal: VIRIDIAN_FOREST}
+- [ ] Route 22 rival: ZUBAT L9, CHARMANDER L8. {flag: EVENT_BEAT_ROUTE22_RIVAL_1ST_BATTLE; goal: ROUTE_22}
+- [ ] Pewter Gym: the guide talks about Clefairy. Brock has GEODUDE L10 and ONIX L12, and uses his own overworld sprite. {flag: EVENT_BEAT_BROCK; goal: PEWTER_GYM}
+- [ ] Pewter Museum text names Clefairy. {goal: MUSEUM_1F}
 
 ## Mt. Moon to Cerulean City
 
 - [ ] No wild Clefairy anywhere in Mt. Moon (or anywhere else in Kanto). **Expected.**
-- [ ] Cerulean bridge rival: ZUBAT L18, MEOWTH L15, JIGGLYPUFF L15, CHARMANDER L17.
-- [ ] Cerulean Gym: Misty has STARYU L17, JIGGLYPUFF L19, BLASTOISE L19.
-- [ ] The trashed house in Cerulean is empty for now. The Busybody turns up here later.
-- [ ] Melanie's house still gives Bulbasaur when Clefairy is happy enough, as in Yellow.
-- [ ] Route 24: Damian gives you SQUIRTLE (Charmander in Yellow).
+- [ ] Cerulean bridge rival: ZUBAT L18, MEOWTH L15, JIGGLYPUFF L15, CHARMANDER L17. {flag: EVENT_BEAT_CERULEAN_RIVAL; goal: ROUTE_24}
+- [ ] Cerulean Gym: Misty has STARYU L17, JIGGLYPUFF L19, BLASTOISE L19. {flag: EVENT_BEAT_MISTY; goal: CERULEAN_GYM}
+- [ ] The trashed house in Cerulean is empty for now. The Busybody turns up here later. {goal: CERULEAN_TRASHED_HOUSE}
+- [ ] Melanie's house still gives Bulbasaur when Clefairy is happy enough, as in Yellow. {flag: EVENT_GOT_BULBASAUR_IN_CERULEAN; goal: CERULEAN_MELANIES_HOUSE}
+- [ ] Route 24: Damian gives you SQUIRTLE (Charmander in Yellow). {caught: SQUIRTLE; goal: ROUTE_24}
 
 ## Routes 5 and 6, the north-south Underground Path
 
-- [ ] The Underground Path entrance on Route 5 has a trade: VOLTORB for KADABRA nicknamed HOUDINI.
-- [ ] Inside the north-south Underground Path, the **BUSYBODY** walks up and battles you: GASTLY L19, SQUIRTLE L21. His music is Yellow's unused song, as in Pink. **Expected:** there's no line when he beats you.
+- [ ] The Underground Path entrance on Route 5 has a trade: VOLTORB for KADABRA nicknamed HOUDINI. {goal: UNDERGROUND_PATH_ROUTE_5}
+- [ ] Inside the north-south Underground Path, the **BUSYBODY** walks up and battles you: GASTLY L19, SQUIRTLE L21. His music is Yellow's unused song, as in Pink. **Expected:** there's no line when he beats you. {flag: EVENT_BEAT_UNDERGROUND_CHIEF; goal: UNDERGROUND_PATH_NORTH_SOUTH}
 - [ ] Lose to him and he catches you again next time. Beat him and he leaves.
-- [ ] Back in Cerulean, the trashed house now has the Busybody, ready for a rematch with the same team.
+- [ ] Back in Cerulean, the trashed house now has the Busybody, ready for a rematch with the same team. {flag: EVENT_BEAT_CERULEANTRASHEDHOUSE_TRAINER_0; goal: CERULEAN_TRASHED_HOUSE}
 
 ## Vermilion City
 
-- [ ] S.S. Anne rival: ZUBAT L19, MEOWTH L16, WIGGLYTUFF L18, CHARMELEON L20.
-- [ ] Lt. Surge has VOLTORB L21, KINGLER L18, ELECTRODE L24.
-- [ ] After Surge, Officer Jenny gives you CHARMANDER (Squirtle in Yellow).
+- [ ] S.S. Anne rival: ZUBAT L19, MEOWTH L16, WIGGLYTUFF L18, CHARMELEON L20. {flag: EVENT_BEAT_SS_ANNE_RIVAL; goal: SS_ANNE_2F}
+- [ ] Lt. Surge has VOLTORB L21, KINGLER L18, ELECTRODE L24. {flag: EVENT_BEAT_LT_SURGE; goal: VERMILION_GYM}
+- [ ] After Surge, Officer Jenny gives you CHARMANDER (Squirtle in Yellow). {flag: EVENT_GOT_SQUIRTLE_FROM_OFFICER_JENNY; goal: VERMILION_CITY}
 - [ ] Trainers on Routes 6, 8 and 9, in Viridian Forest, Mt. Moon and the Fuchsia Gym have new lines.
 
 ## Rock Tunnel, Lavender Town, the west-east Underground Path
 
-- [ ] Inside the west-east Underground Path, the Busybody is back: PIKACHU L22, GASTLY L24, WARTORTLE L26. He mentions a flying race in Celadon.
-- [ ] Pokémon Tower rival: GOLBAT L25, MACHOP L23, MAGNEMITE L22, MEOWTH L20, CHARMELEON L25.
+- [ ] Inside the west-east Underground Path, the Busybody is back: PIKACHU L22, GASTLY L24, WARTORTLE L26. He mentions a flying race in Celadon. {flag: EVENT_BEAT_UNDERGROUND2_CHIEF; goal: UNDERGROUND_PATH_WEST_EAST}
+- [ ] Pokémon Tower rival: GOLBAT L25, MACHOP L23, MAGNEMITE L22, MEOWTH L20, CHARMELEON L25. {flag: EVENT_BEAT_POKEMON_TOWER_RIVAL; goal: POKEMON_TOWER_2F}
 
 ## Celadon City
 
-- [ ] Dept. Store 4F sells the LINKING CABLE for ¥8000. Use it on Kadabra, Machoke, Graveler or Haunter like an evolution stone and it evolves them; the cable is used up. **Expected:** no sound plays when you use it.
-- [ ] Dept. Store roof: the Busybody is already standing there and turns to you before walking up: PIKACHU L24, DODUO L20, HAUNTER L26, DODUO L22, WARTORTLE L28.
+- [ ] Dept. Store 4F sells the LINKING CABLE for ¥8000. Use it on Kadabra, Machoke, Graveler or Haunter like an evolution stone and it evolves them; the cable is used up. **Expected:** no sound plays when you use it. {goal: CELADON_MART_4F}
+- [ ] Dept. Store roof: the Busybody is already standing there and turns to you before walking up: PIKACHU L24, DODUO L20, HAUNTER L26, DODUO L22, WARTORTLE L28. {flag: EVENT_BEAT_CELADONMARTROOF_CHIEF; goal: CELADON_MART_ROOF}
 - [ ] You can Fly from the Dept. Store roof and the Celadon Mansion roof.
-- [ ] Celadon Mansion: the Pikachu and the Bulbasaur use their own sprites, and the Bulbasaur cries as itself.
-- [ ] The Copycat's dolls are an Oddish, a Sandshrew and a Jigglypuff.
-- [ ] Erika has ODDISH L24, TANGELA L26, GLOOM L30, VENUSAUR L28, VILEPLUME L29.
-- [ ] Game Corner slot reels show Pink's Clefairy symbols.
-- [ ] Game Corner prizes: ABRA (200 coins), GROWLITHE (1100), SLOWPOKE (1600), RAICHU (3200), DRAGONAIR (5000), PORYGON (9100). TMs are unchanged.
-- [ ] Rocket Hideout: Giovanni has HITMONLEE L25, ONIX L24, KANGASKHAN L29.
+- [ ] Celadon Mansion: the Pikachu and the Bulbasaur use their own sprites, and the Bulbasaur cries as itself. {goal: CELADON_MANSION_1F}
+- [ ] The Copycat's dolls are an Oddish, a Sandshrew and a Jigglypuff. {goal: CELADON_MANSION_3F}
+- [ ] Erika has ODDISH L24, TANGELA L26, GLOOM L30, VENUSAUR L28, VILEPLUME L29. {flag: EVENT_BEAT_ERIKA; goal: CELADON_GYM}
+- [ ] Game Corner slot reels show Pink's Clefairy symbols. {goal: GAME_CORNER}
+- [ ] Game Corner prizes: ABRA (200 coins), GROWLITHE (1100), SLOWPOKE (1600), RAICHU (3200), DRAGONAIR (5000), PORYGON (9100). TMs are unchanged. {goal: GAME_CORNER_PRIZE_ROOM}
+- [ ] Rocket Hideout: Giovanni has HITMONLEE L25, ONIX L24, KANGASKHAN L29. {flag: EVENT_BEAT_ROCKET_HIDEOUT_GIOVANNI; goal: ROCKET_HIDEOUT_B4F}
 
 ## Saffron City
 
-- [ ] Silph Co. rival: PERSIAN L38, MACHOKE L35, MAGNETON L37, HAUNTER L35, CHARIZARD L40.
-- [ ] Silph Co. Giovanni: HITMONCHAN L37, PORYGON L35, RHYHORN L37, NIDOQUEEN L41.
-- [ ] Silph Co. 11F: the spot by the elevator takes you straight back to the 1F lobby.
-- [ ] Fighting Dojo: the Karate Master uses Koga's overworld sprite.
-- [ ] Sabrina has KADABRA L46, MR. MIME L44, VENOMOTH L48, ALAKAZAM L50.
+- [ ] Silph Co. rival: PERSIAN L38, MACHOKE L35, MAGNETON L37, HAUNTER L35, CHARIZARD L40. {flag: EVENT_BEAT_SILPH_CO_RIVAL; goal: SILPH_CO_7F}
+- [ ] Silph Co. Giovanni: HITMONCHAN L37, PORYGON L35, RHYHORN L37, NIDOQUEEN L41. {flag: EVENT_BEAT_SILPH_CO_GIOVANNI; goal: SILPH_CO_11F}
+- [ ] Silph Co. 11F: the spot by the elevator takes you straight back to the 1F lobby. {goal: SILPH_CO_11F}
+- [ ] Fighting Dojo: the Karate Master uses Koga's overworld sprite. {flag: EVENT_BEAT_KARATE_MASTER; goal: FIGHTING_DOJO}
+- [ ] Sabrina has KADABRA L46, MR. MIME L44, VENOMOTH L48, ALAKAZAM L50. {flag: EVENT_BEAT_SABRINA; goal: SAFFRON_GYM}
 
 ## Fuchsia City and the Safari Zone
 
-- [ ] Koga has GRIMER L37, KOFFING L37, MUK L39, NINETALES L37, WEEZING L43.
-- [ ] Safari Zone West: the Busybody is back: RAICHU L38, DODUO L36, GENGAR L40, DODRIO L38, BLASTOISE L42.
-- [ ] A new cuttable tree in Fuchsia City (and one on Route 4) makes backtracking quicker.
+- [ ] Koga has GRIMER L37, KOFFING L37, MUK L39, NINETALES L37, WEEZING L43. {flag: EVENT_BEAT_KOGA; goal: FUCHSIA_GYM}
+- [ ] Safari Zone West: the Busybody is back: RAICHU L38, DODUO L36, GENGAR L40, DODRIO L38, BLASTOISE L42. {flag: EVENT_BEAT_SAFARIZONEWEST_CHIEF; goal: SAFARI_ZONE_WEST}
+- [ ] A new cuttable tree in Fuchsia City (and one on Route 4) makes backtracking quicker. {goal: FUCHSIA_CITY}
 
 ## Summer Beach House (Route 19)
 
-- [ ] Teach Clefairy SURF (HM03; it can also learn TM39 Swift). The Surfin' Dude now stands aside and says Clefairy knows how to surf.
-- [ ] With Clefairy knowing Surf, play the surfing minigame: it's "Clefairy's Beach", with Clefairy on the board.
-- [ ] The Clefairy in the house says "Fairii" with Clefairy's cry.
+- [ ] Teach Clefairy SURF (HM03; it can also learn TM39 Swift). The Surfin' Dude now stands aside and says Clefairy knows how to surf. {goal: SUMMER_BEACH_HOUSE}
+- [ ] With Clefairy knowing Surf, play the surfing minigame: it's "Clefairy's Beach", with Clefairy on the board. {goal: SUMMER_BEACH_HOUSE}
+- [ ] The Clefairy in the house says "Fairii" with Clefairy's cry. {goal: SUMMER_BEACH_HOUSE}
 
 ## Cinnabar Island
 
-- [ ] Pokémon Mansion: the floors are easier to read where you can jump down.
-- [ ] Pokémon Mansion 1F: the Busybody is back, out of breath after a run with his Growlithe: RAICHU L42, GROWLITHE L40, GENGAR L44, DODRIO L44, BLASTOISE L47.
-- [ ] Cinnabar Lab trades: KINGLER for KANGASKHAN (GENGHIS), VULPIX for SEEL (CADET), TAUROS for WEEZING (SMOKEY).
-- [ ] Blaine has MAGMAR L46, PRIMEAPE L48, RAPIDASH L48, GOLEM L50, ARCANINE L52.
+- [ ] Pokémon Mansion: the floors are easier to read where you can jump down. {goal: POKEMON_MANSION_1F}
+- [ ] Pokémon Mansion 1F: the Busybody is back, out of breath after a run with his Growlithe: RAICHU L42, GROWLITHE L40, GENGAR L44, DODRIO L44, BLASTOISE L47. {flag: EVENT_BEAT_MANSION_CHIEF; goal: POKEMON_MANSION_1F}
+- [ ] Cinnabar Lab trades: KINGLER for KANGASKHAN (GENGHIS), VULPIX for SEEL (CADET), TAUROS for WEEZING (SMOKEY). {goal: CINNABAR_LAB_TRADE_ROOM}
+- [ ] Blaine has MAGMAR L46, PRIMEAPE L48, RAPIDASH L48, GOLEM L50, ARCANINE L52. {flag: EVENT_BEAT_BLAINE; goal: CINNABAR_GYM}
 
 ## Viridian Gym to the Pokémon League
 
-- [ ] Giovanni (Viridian Gym): DUGTRIO L50, RHYHORN L53, NIDOQUEEN L53, NIDOKING L55, RHYDON L55.
-- [ ] Route 22 rival: KOFFING L45, PERSIAN L47, MACHAMP L45, POLIWHIRL L47, HAUNTER L50, CHARIZARD L53.
-- [ ] Route 18 gate: RHYHORN for CHANSEY (CHERYL). Route 11 gate: DITTO for DODRIO (STOOGES).
-- [ ] Victory Road 3F: the Busybody's last road battle: RAICHU L56, ARCANINE L54, GENGAR L57, DODRIO L58, BLASTOISE L59, MEWTWO L58.
-- [ ] Lorelei: DEWGONG L54, CLOYSTER L53, SLOWBRO L54, JYNX L56, LAPRAS L56.
-- [ ] Bruno: ONIX L53, HITMONCHAN L55, HITMONLEE L55, GOLEM L56, MACHAMP L58.
-- [ ] Agatha: GENGAR L56, LICKITUNG L56, HAUNTER L55, CLEFABLE L58, GENGAR L60. Her Clefable is the only one in Kanto.
-- [ ] Lance: GYARADOS L58, DRAGONAIR L56, DRAGONAIR L56, AERODACTYL L60, DRAGONITE L62.
-- [ ] Champion: WEEZING L61, GENGAR L59, PERSIAN L61, MACHAMP L61, POLIWRATH L63, CHARIZARD L65.
-- [ ] In the Hall of Fame, Oak heals your party.
+- [ ] Giovanni (Viridian Gym): DUGTRIO L50, RHYHORN L53, NIDOQUEEN L53, NIDOKING L55, RHYDON L55. {flag: EVENT_BEAT_VIRIDIAN_GYM_GIOVANNI; goal: VIRIDIAN_GYM}
+- [ ] Route 22 rival: KOFFING L45, PERSIAN L47, MACHAMP L45, POLIWHIRL L47, HAUNTER L50, CHARIZARD L53. {flag: EVENT_BEAT_ROUTE22_RIVAL_2ND_BATTLE; goal: ROUTE_22}
+- [ ] Route 18 gate: RHYHORN for CHANSEY (CHERYL). Route 11 gate: DITTO for DODRIO (STOOGES). {goal: ROUTE_18_GATE_1F, ROUTE_11_GATE_1F}
+- [ ] Victory Road 3F: the Busybody's last road battle: RAICHU L56, ARCANINE L54, GENGAR L57, DODRIO L58, BLASTOISE L59, MEWTWO L58. {flag: EVENT_BEAT_VICTORY_ROAD_CHIEF; goal: VICTORY_ROAD_3F}
+- [ ] Lorelei: DEWGONG L54, CLOYSTER L53, SLOWBRO L54, JYNX L56, LAPRAS L56. {flag: EVENT_BEAT_LORELEI; goal: LORELEIS_ROOM}
+- [ ] Bruno: ONIX L53, HITMONCHAN L55, HITMONLEE L55, GOLEM L56, MACHAMP L58. {flag: EVENT_BEAT_BRUNO; goal: BRUNOS_ROOM}
+- [ ] Agatha: GENGAR L56, LICKITUNG L56, HAUNTER L55, CLEFABLE L58, GENGAR L60. Her Clefable is the only one in Kanto. {flag: EVENT_BEAT_AGATHA; goal: AGATHAS_ROOM}
+- [ ] Lance: GYARADOS L58, DRAGONAIR L56, DRAGONAIR L56, AERODACTYL L60, DRAGONITE L62. {flag: EVENT_BEAT_LANCE; goal: LANCES_ROOM}
+- [ ] Champion: WEEZING L61, GENGAR L59, PERSIAN L61, MACHAMP L61, POLIWRATH L63, CHARIZARD L65. {flag: EVENT_BEAT_CHAMPION_RIVAL; goal: CHAMPIONS_ROOM}
+- [ ] In the Hall of Fame, Oak heals your party. {map: HALL_OF_FAME}
 
 ## After the Champion
 
-- [ ] The S.S. Anne is back at Vermilion Dock. The sailor lets you board without a ticket, the captain has a new line, and leaving the ship plays the departure again. There are no new trainers.
-- [ ] Vermilion Dock has Pink's harbor sign, and a hidden FULL RESTORE.
-- [ ] The trashed house in Cerulean: the Busybody's final team: RAICHU L66, ARCANINE L64, GENGAR L67, DODRIO L68, BLASTOISE L69, MEWTWO L70.
-- [ ] Summer Beach House: two visitors have turned up, someone dressed exactly like you and a Pikachu ("Pikaa", Pikachu's cry).
-- [ ] Talk to the **IMPOSTER**: the screen fades and the disguise drops. It's manga Yellow, with PIKACHU L88, PRIMEAPE L82, ARCANINE L83, LAPRAS L84, SNORLAX L84, VENUSAUR L85, to the final battle theme. Walk right in front of him instead and he challenges you without the reveal. **Expected:** Yellow turns to face you from any side; in Pink she only turns from three spots.
-- [ ] Cerulean Cave B1F: MEW L70 waits where Mewtwo would be. Catch it and its OT is GF with ID 22796, whether it goes to your party or your box.
+- [ ] The S.S. Anne is back at Vermilion Dock. The sailor lets you board without a ticket, the captain has a new line, and leaving the ship plays the departure again. There are no new trainers. {goal: VERMILION_DOCK}
+- [ ] Vermilion Dock has Pink's harbor sign, and a hidden FULL RESTORE. {goal: VERMILION_DOCK}
+- [ ] The trashed house in Cerulean: the Busybody's final team: RAICHU L66, ARCANINE L64, GENGAR L67, DODRIO L68, BLASTOISE L69, MEWTWO L70. {flag: EVENT_BEAT_CERULEANTRASHEDHOUSE_TRAINER_6; goal: CERULEAN_TRASHED_HOUSE}
+- [ ] Summer Beach House: two visitors have turned up, someone dressed exactly like you and a Pikachu ("Pikaa", Pikachu's cry). {goal: SUMMER_BEACH_HOUSE}
+- [ ] Talk to the **IMPOSTER**: the screen fades and the disguise drops. It's manga Yellow, with PIKACHU L88, PRIMEAPE L82, ARCANINE L83, LAPRAS L84, SNORLAX L84, VENUSAUR L85, to the final battle theme. Walk right in front of him instead and he challenges you without the reveal. **Expected:** Yellow turns to face you from any side; in Pink she only turns from three spots. {flag: EVENT_BEAT_SUMMERBEACHHOUSE_TRAINER_0; goal: SUMMER_BEACH_HOUSE}
+- [ ] Cerulean Cave B1F: MEW L70 waits where Mewtwo would be. Catch it and its OT is GF with ID 22796, whether it goes to your party or your box. {caught: MEW; goal: CERULEAN_CAVE_B1F}
 
 <!-- encounters: generated by tools/gen_walkthrough_encounters.py -->
 

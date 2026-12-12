@@ -93,6 +93,16 @@ local function readSettings(found, into)
     local k, v = kv[1], kv[2]
     if k == "only" then
       into.only = versionsOf(v) or into.only
+    elseif k == "goal" then
+      -- where to go for this line, for tools like Infinite Mankeys' DIRECT
+      -- mode; never ticks anything
+      into.goals = into.goals or {}
+      for one in v:gmatch("[^,]+") do
+        one = trim(one)
+        local prefix = one:sub(-1) == "*"
+        if prefix then one = one:sub(1, -2) end
+        if one ~= "" then into.goals[#into.goals + 1] = { value = M.normId(one), prefix = prefix } end
+      end
     elseif k == "map" or k == "caught" or k == "flag" then
       into.auto = into.auto or {}
       for one in v:gmatch("[^,]+") do

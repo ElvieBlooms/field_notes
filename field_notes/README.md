@@ -162,6 +162,10 @@ can go here.
     `*` (`{map: MT_MOON*}`) to match any map whose name starts that way.
   - `{caught: PIKACHU}` ticks it when you catch one.
   - `{flag: EVENT_NAME}` ticks it when that story flag is set.
+  - `{goal: PEWTER_GYM}` never ticks anything. It says where the line
+    happens, for tools that play toward the story, like Infinite Mankeys'
+    DIRECT mode. Use it on lines someone has to check by eye, where reaching
+    the map doesn't mean the check was done.
   - Put several in one pair of braces with `;` between them:
     `{only: red; caught: EKANS}`.
 - Map names are matched without caring about case, underscores or a `MAP_`

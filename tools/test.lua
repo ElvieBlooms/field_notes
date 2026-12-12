@@ -99,6 +99,17 @@ Nothing to tick here.
   check("auto kind", not Checklist.autoMatches(all.items[7].auto[1], "caught", "MT_MOON_B2F"))
 end
 
+-- goals: navigation only, never an auto-tick
+do
+  local list = Checklist.parse("## Pewter\n- [ ] Brock's team {flag: EVENT_BEAT_BROCK; goal: PEWTER_GYM}\n- [ ] Just a goal {goal: MT_MOON*}\n")
+  local brock, moon = list.items[1], list.items[2]
+  check("goal parsed", brock.goals and brock.goals[1].value == "PEWTERGYM", brock.goals and brock.goals[1].value)
+  check("goal keeps the flag auto", brock.auto and #brock.auto == 1 and brock.auto[1].kind == "flag")
+  check("goal alone isn't an auto", moon.auto == nil and list.autos == 1, list.autos)
+  check("goal prefix", moon.goals[1].prefix == true and moon.goals[1].value == "MTMOON")
+  check("goal stripped from text and key", brock.key == "Pewter|Brock's team", brock.key)
+end
+
 -- marks and counts
 do
   check("cycle", Checklist.nextMark(nil) == "done" and Checklist.nextMark("done") == "issue"
