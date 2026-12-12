@@ -214,6 +214,11 @@ local prog = mod.exports.progress()
 check("progress export", type(prog) == "table" and prog.total > 0 and prog.done >= 1 and prog.issues >= 1
   and prog.done + prog.issues <= prog.total, prog and (prog.done .. "/" .. prog.total))
 
+-- goals, for Infinite Mankeys' DIRECT mode
+local goals = mod.exports.goals(3)
+check("goals export", type(goals) == "table" and #goals >= 1 and #goals <= 3 and type(goals[1].maps) == "table"
+  and goals[1].maps[1].value ~= nil, goals and #goals)
+
 -- report
 mod.exports.report()
 local view = nil

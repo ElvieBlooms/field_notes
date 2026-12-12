@@ -749,6 +749,29 @@ return function(mod)
     local done, issues, total = Checklist.counts(app.list, store.marks)
     return { done = done, issues = issues, total = total, title = app.list.title }
   end
+  -- exports.goals(limit) -> the next unticked lines that tick themselves on
+  -- reaching a map, in checklist order: { { text, maps = { { value, prefix } } } }.
+  -- Map ids are normalized the way Checklist.normId does it.  Read-only;
+  -- Infinite Mankeys' DIRECT mode uses it as "where to go next".
+  mod.exports.goals = function(limit)
+    attach()
+    if not store.ready or type(app.list) ~= "table" then return nil end
+    limit = tonumber(limit) or 5
+    local out = {}
+    for _, item in ipairs(app.list.items) do
+      if store.marks[item.key] == nil and item.auto then
+        local maps = {}
+        for _, rule in ipairs(item.auto) do
+          if rule.kind == "map" then maps[#maps + 1] = { value = rule.value, prefix = rule.prefix } end
+        end
+        if #maps > 0 then
+          out[#out + 1] = { text = item.text, maps = maps }
+          if #out >= limit then break end
+        end
+      end
+    end
+    return out
+  end
   mod.exports.open = function()
     attach()
     overlayOpen, dirty = true, true
